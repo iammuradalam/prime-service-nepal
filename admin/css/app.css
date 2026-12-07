@@ -114,3 +114,21 @@ input:focus, select:focus { outline: 2px solid var(--gold); outline-offset: 1px;
 @media (max-width: 700px) {
     .table { display: block; overflow-x: auto; }
 }
+
+/* Editable tables */
+.edit-table input.cell { width: 100%; padding: 6px 8px; font-size: 14px; border-color: transparent; background: #fbf8f1; }
+.edit-table input.cell:hover { border-color: #d8cfbd; }
+.edit-table input.cell:focus { background: #fff; }
+.edit-table input.narrow { max-width: 80px; }
+.edit-table input.price-cell { max-width: 140px; font-weight: 700; color: var(--navy); }
+.table input.cell { width: 100%; padding: 6px 8px; font-size: 14px; border-color: transparent; background: #fbf8f1; }
+.table input.cell:hover { border-color: #d8cfbd; }
+
+/* Overview */
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin: 18px 0 26px; }
+.stat { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+.stat span { display: block; color: var(--muted); font-size: 13px; font-weight: 600; }
+.stat b { display: block; font-size: 26px; color: var(--navy); margin-top: 4px; }
+.stat small { color: var(--muted); }
+.quick { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 26px; }
+.btn.light { background: #fff; color: var(--navy); border: 1px solid var(--line); }
