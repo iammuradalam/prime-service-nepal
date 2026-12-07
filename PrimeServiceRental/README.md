@@ -25,6 +25,26 @@ The data is saved in **`rental_data.json`** in the same folder. On the first sta
 dotnet run -- --demo
 ```
 
+### Website version
+
+The same classes also run as a website: **https://iammuradalam.github.io/prime-service-nepal/**
+
+The web version is in the folder [`../PrimeServiceRental.Web`](../PrimeServiceRental.Web/). It's a Blazor WebAssembly app, which means C# running in the browser. It doesn't copy the code: its project file links the `Models`, `Payments` and `Storage` folders of this project. Only the user interface is different:
+
+| | Console app | Website |
+|---|---|---|
+| User interface | `UI/ConsoleApp.cs` | `Pages/*.razor` |
+| Data storage | `JsonFileStore` → `rental_data.json` | `BrowserStore` → the browser's localStorage |
+
+To run the website on your own computer:
+
+```
+cd ../PrimeServiceRental.Web
+dotnet run
+```
+
+Then open the address it prints, for example `http://localhost:5000`.
+
 In every menu you type a number and press Enter. When a value is shown in `[brackets]`, pressing Enter uses that value. Dates are typed as `24.12.2026`.
 
 ---
@@ -67,12 +87,12 @@ In every menu you type a number and press Enter. When a value is shown in `[brac
 | **Encapsulation** | private fields; lists are exposed only as `IReadOnlyList<T>`; `Rental.Status` changes only through `Start()`, `Return()` and `Cancel()`, which check that the change is allowed |
 | **Inheritance (at least 2 subclasses)** | `Vehicle` → `Suv`, `ElectricCar`, `Van` · `Customer` → `NepaliCustomer`, `ForeignCustomer` |
 | **Abstract classes** | `Vehicle` and `Customer` are abstract, with abstract members `Category`, `GetDetails()`, `CustomerType`, `RequiredDocuments`, `CanSelfDrive` |
-| **Interfaces (at least 2 implementing classes)** | `IPaymentMethod` → `EsewaPayment`, `KhaltiPayment`, `CashPayment` · `IDataStore` → `JsonFileStore`, `MemoryStore` |
+| **Interfaces (at least 2 implementing classes)** | `IPaymentMethod` → `EsewaPayment`, `KhaltiPayment`, `CashPayment` · `IDataStore` → `JsonFileStore`, `MemoryStore`, and `BrowserStore` in the web version |
 | **Polymorphism** | `PriceList.Quote()` calls `vehicle.GetDailyPrice()` and `vehicle.DriverIncluded` without knowing the vehicle type · `RentalCompany.CreateRental()` asks `vehicle.CanDriveRoute()` and `customer.CanSelfDrive` · `RentalCompany.PayAdvance()` works with any `IPaymentMethod` · the program works with any `IDataStore` |
 | **Method overriding** | `ElectricCar.CanDriveRoute()` (no mountain routes) · `Van.DriverIncluded` (always true) · `Category` and `GetDetails()` in every vehicle · `ToString()` in `Vehicle`, `Customer`, `Rental`, `PriceQuote`, `PaymentReceipt` |
 | **Collections** | `List<Vehicle>`, `List<Customer>`, `List<Rental>` in `RentalCompany`; LINQ for searching and filtering (`Where`, `Any`, `FirstOrDefault`, `OrderBy`) |
 | **JSON serialization to a file** | `JsonFileStore` saves and loads with `System.Text.Json`. `[JsonPolymorphic]` and `[JsonDerivedType]` on `Vehicle` and `Customer` store which subclass each object is (`"type": "suv"`), so the right subclass is created again when loading. Enums are saved as text. |
-| **Text-based user interface** | `ConsoleApp` (menus) and `ConsoleInput` (input checking) |
+| **Text-based user interface** | `ConsoleApp` (menus) and `ConsoleInput` (input checking). A web interface with the same classes is in `PrimeServiceRental.Web` |
 | **Error handling** | invalid input is asked again; rule violations throw exceptions that the menus catch and show in red; a broken data file is kept as `rental_data.json.broken` and the program starts with default data |
 | **Command-line arguments** | `--demo` chooses `MemoryStore` instead of `JsonFileStore` |
 | **Class diagram** | `docs/ClassDiagram.png` (also `.svg`; source `.dot` for Graphviz) |
@@ -115,7 +135,7 @@ PrimeServiceRental/
     └── ClassDiagram.png
 ```
 
-The user interface (`UI`) only shows menus and reads input. The rules live in `RentalCompany` and the model classes. Because of this split, a graphical interface or a website could later use the same classes without changing them.
+The user interface (`UI`) only shows menus and reads input. The rules live in `RentalCompany` and the model classes. Because of this split, the website version (`PrimeServiceRental.Web`) uses exactly the same classes, and only the user interface and the storage class are different.
 
 ## Class diagram
 

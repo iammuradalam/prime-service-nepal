@@ -1,0 +1,74 @@
+@* Price calculator: price for any car without booking *@
+@inject RentalCompany Company
+
+<section class="panel">
+    <h1>Price calculator</h1>
+    <p class="sub">Sample rates in Nepali rupees. From 7 days you get 10 % off the car and driver.</p>
+
+    <div class="form-grid">
+        <label>Vehicle
+            <select @bind="vehicleId">
+                @foreach (Vehicle v in Company.Vehicles)
+                {
+                    <option value="@v.Id">@v.Name (NPR @v.DailyRate.ToString("N0")/day)</option>
+                }
+            </select>
+        </label>
+        <label>Days <input type="number" min="1" max="90" @bind="days" /></label>
+        <label>Pickup
+            <select @bind="pickup">
+                <option value="@PickupOption.Airport">@PriceList.PickupName(PickupOption.Airport)</option>
+                <option value="@PickupOption.Office">@PriceList.PickupName(PickupOption.Office)</option>
+                <option value="@PickupOption.Home">@PriceList.PickupName(PickupOption.Home)</option>
+            </select>
+        </label>
+        <label>Route
+            <select @bind="route">
+                <option value="@RouteType.Valley">@PriceList.RouteName(RouteType.Valley)</option>
+                <option value="@RouteType.OutsideValley">@PriceList.RouteName(RouteType.OutsideValley)</option>
+                <option value="@RouteType.Mountain">@PriceList.RouteName(RouteType.Mountain)</option>
+            </select>
+        </label>
+        <label class="check"><input type="checkbox" @bind="withDriver" /> With a driver</label>
+    </div>
+
+    @{
+        Vehicle? vehicle = Company.FindVehicle(vehicleId) ?? Company.Vehicles.FirstOrDefault();
+        int safeDays = Math.Clamp(days, 1, 90);
+    }
+
+    @if (vehicle != null)
+    {
+        DateOnly today = DateOnly.FromDateTime(DateTime.Today);
+        bool driver = withDriver || vehicle.DriverIncluded;
+        PriceQuote quote = PriceList.Quote(vehicle, today, today.AddDays(safeDays), pickup, route, driver);
+
+        <div class="quote">
+            <h3>@vehicle.Name · @vehicle.Category</h3>
+            <p class="small">@vehicle.GetDetails()</p>
+            @if (!vehicle.CanDriveRoute(route))
+            {
+                <p class="note bad">Electric cars can't be booked for mountain routes.</p>
+            }
+            <table class="price-table">
+                <tr><td>Car, @quote.Days @(quote.Days == 1 ? "day" : "days")</td><td>NPR @quote.VehicleCost.ToString("N0")</td></tr>
+                <tr><td>Driver @(vehicle.DriverIncluded ? "(included)" : "")</td><td>NPR @quote.DriverCost.ToString("N0")</td></tr>
+                <tr><td>Pickup / delivery</td><td>NPR @quote.PickupFee.ToString("N0")</td></tr>
+                @if (quote.Discount > 0)
+                {
+                    <tr><td>Long rental -10 %</td><td>- NPR @quote.Discount.ToString("N0")</td></tr>
+                }
+                <tr class="total"><td>Total</td><td>NPR @quote.Total.ToString("N0")</td></tr>
+                <tr><td>Advance (20 %)</td><td>NPR @quote.Advance.ToString("N0")</td></tr>
+            </table>
+        </div>
+    }
+</section>
+
+@code {
+    private string vehicleId = "PRADO";
+    private int days = 3;
+    private PickupOption pickup = PickupOption.Airport;
+    private RouteType route = RouteType.Valley;
+    private bool withDriver;
+}

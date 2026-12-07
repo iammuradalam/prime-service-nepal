@@ -1,0 +1,5 @@
+# build output of the publish workflow
+build/
+bin/
+obj/
+.DS_Store

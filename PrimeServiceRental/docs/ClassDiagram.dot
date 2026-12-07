@@ -46,6 +46,10 @@ digraph G {
     <tr><td align="left">- filePath : string</td></tr><tr><td align="left">JSON serialization to rental_data.json</td></tr></table>>];
   MemoryStore [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#E6F1FB"><tr><td bgcolor="#B5D4F4"><b>MemoryStore</b></td></tr>
     <tr><td align="left">- saved : CompanyData?</td></tr><tr><td align="left">demo mode (--demo)</td></tr></table>>];
+  BrowserStore [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#E6F1FB"><tr><td bgcolor="#B5D4F4"><b>BrowserStore</b></td></tr>
+    <tr><td align="left">- js : IJSInProcessRuntime</td></tr><tr><td align="left">web version: browser localStorage</td></tr></table>>];
+  WebPages [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#FAECE7"><tr><td bgcolor="#F5C4B3"><b>Razor pages</b>  (web UI)</td></tr>
+    <tr><td align="left" balign="left">App, FleetPage, CustomersPage,<br/>BookingsPage, CalculatorPage</td></tr></table>>];
   CompanyData [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#E6F1FB"><tr><td bgcolor="#B5D4F4"><b>CompanyData</b></td></tr>
     <tr><td align="left" balign="left">+ Vehicles : List&lt;Vehicle&gt;<br/>+ Customers : List&lt;Customer&gt;<br/>+ Rentals : List&lt;Rental&gt;</td></tr></table>>];
 
@@ -76,7 +80,7 @@ digraph G {
   // Interface implementation (dashed line, hollow triangle)
   edge [arrowhead=onormal, style=dashed, color="#0F6E56"];
   EsewaPayment -> IPaymentMethod; KhaltiPayment -> IPaymentMethod; CashPayment -> IPaymentMethod;
-  JsonFileStore -> IDataStore; MemoryStore -> IDataStore;
+  JsonFileStore -> IDataStore; MemoryStore -> IDataStore; BrowserStore -> IDataStore;
 
   // Composition / aggregation with multiplicity
   edge [arrowhead=none, arrowtail=diamond, dir=back, style=solid, color="#444441"];
@@ -86,6 +90,7 @@ digraph G {
   edge [arrowhead=none, arrowtail=odiamond, dir=back];
   RentalCompany -> IDataStore [taillabel="1", headlabel="1"];
   ConsoleApp -> RentalCompany [taillabel="1", headlabel="1"];
+  WebPages -> RentalCompany [taillabel="*", headlabel="1"];
   ConsoleApp -> IPaymentMethod [taillabel="1", headlabel="3"];
 
   // Associations by ID

@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <!-- Web version of the Prime Service Nepal car rental system.
+       It runs C# in the browser (Blazor WebAssembly) and reuses the SAME classes
+       as the console app: Models, Payments and Storage are linked below, not copied. -->
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>PrimeServiceNepal.Web</RootNamespace>
+    <!-- Keep all code so JSON serialization of the model classes works after publishing -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <!-- GitHub Pages serves plain files, so no extra .br / .gz copies are needed -->
+    <BlazorEnableCompression>false</BlazorEnableCompression>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\PrimeServiceRental\Models\**\*.cs" Link="Shared\Models\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\PrimeServiceRental\Payments\**\*.cs" Link="Shared\Payments\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\PrimeServiceRental\Storage\**\*.cs" Link="Shared\Storage\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="8.0.*" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="8.0.*" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

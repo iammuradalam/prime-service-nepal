@@ -1,0 +1,111 @@
+@* Customers: list, add (Nepali or foreign), remove *@
+@inject RentalCompany Company
+
+<section>
+    <h1>Customers</h1>
+    <p class="sub">Nepali customers need a Nepali driving licence to self-drive; visitors from abroad need an International Driving Permit. Otherwise we add a driver.</p>
+
+    <table class="table">
+        <thead>
+            <tr><th>#</th><th>Name</th><th>Type</th><th>Phone / WhatsApp</th><th>Documents</th><th>Driving</th><th>Rentals</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (Customer customer in Company.Customers)
+            {
+                <tr>
+                    <td>@customer.Id</td>
+                    <td>@customer.Name</td>
+                    <td>@customer.CustomerType</td>
+                    <td>@customer.Phone</td>
+                    <td>@customer.RequiredDocuments</td>
+                    <td>@(customer.CanSelfDrive ? "Self-drive OK" : "Needs a driver")</td>
+                    <td>@Company.GetRentalsFor(customer).Count</td>
+                    <td><button class="link danger" @onclick="() => Remove(customer)">Remove</button></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>
+
+<section class="panel">
+    <h2>Add a customer</h2>
+    <div class="form-grid">
+        <label>Type
+            <select @bind="type">
+                <option value="nepali">Nepali</option>
+                <option value="foreign">Foreign visitor</option>
+            </select>
+        </label>
+        <label>Full name <input @bind="name" placeholder="Ram Thapa" /></label>
+        <label>Phone / WhatsApp <input @bind="phone" placeholder="+977 98..." /></label>
+        @if (type == "nepali")
+        {
+            <label class="check"><input type="checkbox" @bind="hasLicence" /> Has a Nepali driving licence</label>
+            <label class="check"><input type="checkbox" @bind="livesAbroad" /> Lives abroad (NRN)</label>
+        }
+        else
+        {
+            <label>Country <input @bind="country" placeholder="Finland" /></label>
+            <label class="check"><input type="checkbox" @bind="hasPermit" /> Has an International Driving Permit</label>
+        }
+    </div>
+    <button class="btn" @onclick="Add">Add customer</button>
+    <Message Text="@message" IsError="@isError" />
+</section>
+
+@code {
+    private string type = "nepali";
+    private string name = "";
+    private string phone = "";
+    private bool hasLicence = true;
+    private bool livesAbroad;
+    private string country = "";
+    private bool hasPermit;
+
+    private string message = "";
+    private bool isError;
+
+    private void Add()
+    {
+        try
+        {
+            int id = Company.NextCustomerId();
+
+            // Each choice creates a different subclass of Customer
+            Customer customer = type == "nepali"
+                ? new NepaliCustomer(id, name, phone, hasLicence, livesAbroad)
+                : new ForeignCustomer(id, name, phone, country, hasPermit);
+
+            Company.AddCustomer(customer);
+            Company.Save();
+            Show($"Added customer #{customer.Id} {customer.Name}. Documents: {customer.RequiredDocuments}.", false);
+            name = "";
+            phone = "";
+            country = "";
+        }
+        catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is IOException)
+        {
+            Show(ex.Message, true);
+        }
+    }
+
+    private void Remove(Customer customer)
+    {
+        try
+        {
+            Company.RemoveCustomer(customer);
+            Company.Save();
+            Show($"Removed {customer.Name}.", false);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException || ex is IOException)
+        {
+            Show(ex.Message, true);
+        }
+    }
+
+    private void Show(string text, bool error)
+    {
+        message = text;
+        isError = error;
+    }
+}

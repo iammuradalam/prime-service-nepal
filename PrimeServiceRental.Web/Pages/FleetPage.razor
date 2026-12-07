@@ -1,0 +1,136 @@
+@* Fleet: the vehicles, their availability, and adding / removing vehicles *@
+@inject RentalCompany Company
+
+<section>
+    <h1>Our fleet</h1>
+    <p class="sub">Toyota Prado, Land Cruiser, BYD Atto 3, Maxus MIFA 9, Scorpio and Hiace, with or without a driver.</p>
+
+    <div class="row filters">
+        <label>From <input type="date" @bind="fromDate" /></label>
+        <label>To <input type="date" @bind="toDate" /></label>
+        <span class="hint">@(toDate > fromDate ? $"{Company.GetAvailableVehicles(fromDate, toDate).Count} of {Company.Vehicles.Count} free for these dates" : "Choose a return date after the pickup date")</span>
+    </div>
+
+    <div class="cards">
+        @foreach (Vehicle vehicle in Company.Vehicles)
+        {
+            bool free = toDate > fromDate && Company.IsAvailable(vehicle, fromDate, toDate);
+            <article class="card">
+                <div class="card-top">
+                    <span class="badge @vehicle.Category.ToLowerInvariant()">@vehicle.Category</span>
+                    <span class="state @(free ? "free" : "busy")">@(free ? "Available" : "Booked")</span>
+                </div>
+                <h3>@vehicle.Name</h3>
+                <p class="details">@vehicle.Seats seats · @vehicle.GetDetails()</p>
+                <p class="price">NPR @vehicle.DailyRate.ToString("N0") <small>/ day</small></p>
+                <p class="small">
+                    @if (vehicle.DriverIncluded)
+                    {
+                        <span>Driver always included</span>
+                    }
+                    else
+                    {
+                        <span>Self-drive or with driver</span>
+                    }
+                    @if (!vehicle.CanDriveRoute(RouteType.Mountain))
+                    {
+                        <span> · not for mountain routes</span>
+                    }
+                </p>
+                <div class="card-actions">
+                    <span class="id">@vehicle.Id</span>
+                    <button class="link danger" @onclick="() => Remove(vehicle)">Remove</button>
+                </div>
+            </article>
+        }
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Add a vehicle</h2>
+    <div class="form-grid">
+        <label>Type
+            <select @bind="type">
+                <option value="suv">SUV</option>
+                <option value="electric">Electric car</option>
+                <option value="van">Van (always with driver)</option>
+            </select>
+        </label>
+        <label>Short ID <input @bind="newId" placeholder="FORTUNER" /></label>
+        <label>Name <input @bind="newName" placeholder="Toyota Fortuner" /></label>
+        <label>Seats <input type="number" min="1" max="30" @bind="newSeats" /></label>
+        <label>Daily rate (NPR) <input type="number" min="1" @bind="newRate" /></label>
+        @if (type == "suv")
+        {
+            <label>Fuel <input @bind="newFuel" /></label>
+            <label class="check"><input type="checkbox" @bind="newFourWheel" /> Four-wheel drive</label>
+        }
+        else if (type == "electric")
+        {
+            <label>Range (km) <input type="number" min="50" max="1500" @bind="newRange" /></label>
+        }
+    </div>
+    <button class="btn" @onclick="Add">Add vehicle</button>
+    <Message Text="@message" IsError="@isError" />
+</section>
+
+@code {
+    private DateOnly fromDate = DateOnly.FromDateTime(DateTime.Today);
+    private DateOnly toDate = DateOnly.FromDateTime(DateTime.Today).AddDays(3);
+
+    private string type = "suv";
+    private string newId = "";
+    private string newName = "";
+    private int newSeats = 5;
+    private decimal newRate = 9000;
+    private string newFuel = "Diesel";
+    private bool newFourWheel = true;
+    private int newRange = 400;
+
+    private string message = "";
+    private bool isError;
+
+    private void Add()
+    {
+        try
+        {
+            // Each choice creates a different subclass of Vehicle
+            Vehicle vehicle = type switch
+            {
+                "suv" => new Suv(newId, newName, newSeats, newRate, newFourWheel, newFuel),
+                "electric" => new ElectricCar(newId, newName, newSeats, newRate, newRange),
+                _ => new Van(newId, newName, newSeats, newRate)
+            };
+
+            Company.AddVehicle(vehicle);
+            Company.Save();
+            Show($"Added {vehicle.Name}.", false);
+            newId = "";
+            newName = "";
+        }
+        catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is IOException)
+        {
+            Show(ex.Message, true);
+        }
+    }
+
+    private void Remove(Vehicle vehicle)
+    {
+        try
+        {
+            Company.RemoveVehicle(vehicle);
+            Company.Save();
+            Show($"Removed {vehicle.Name}.", false);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException || ex is IOException)
+        {
+            Show(ex.Message, true);
+        }
+    }
+
+    private void Show(string text, bool error)
+    {
+        message = text;
+        isError = error;
+    }
+}

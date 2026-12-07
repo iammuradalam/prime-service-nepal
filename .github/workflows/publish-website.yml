@@ -1,0 +1,57 @@
+# Builds the C# projects and publishes the Blazor website to GitHub Pages.
+# Runs automatically when the C# code changes on the main branch.
+name: Build and publish the car rental website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'PrimeServiceRental/**'
+      - 'PrimeServiceRental.Web/**'
+      - '.github/workflows/publish-website.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-website
+  cancel-in-progress: true
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Install .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build the console app (checks that it compiles)
+        run: dotnet build PrimeServiceRental/PrimeServiceRental.csproj -c Release
+
+      - name: Build the website
+        run: dotnet publish PrimeServiceRental.Web/PrimeServiceRental.Web.csproj -c Release -o build
+
+      - name: Put the website in the repository root for GitHub Pages
+        run: |
+          rm -rf _framework css index.html
+          cp -r build/wwwroot/. .
+          find _framework \( -name '*.br' -o -name '*.gz' \) -delete
+          sed -i 's|<base href="/" />|<base href="/prime-service-nepal/" />|' index.html
+          touch .nojekyll
+
+      - name: Commit and push the published website
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A index.html css _framework .nojekyll
+          if git diff --cached --quiet; then
+            echo "Website unchanged"
+          else
+            git commit -m "Publish car rental website"
+            git push
+          fi

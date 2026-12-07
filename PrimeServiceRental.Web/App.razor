@@ -1,0 +1,68 @@
+@* The whole page: header with tabs, the chosen tab, and a footer *@
+@inject RentalCompany Company
+@inject BrowserStore Store
+@inject NavigationManager Navigation
+
+<header class="top">
+    <div class="wrap top-row">
+        <div class="brand">
+            <span class="logo">PSN</span>
+            <div>
+                <b>Prime Service Nepal</b>
+                <small>Car Rental System · built in C#</small>
+            </div>
+        </div>
+        <nav class="tabs">
+            @foreach (string tab in tabs)
+            {
+                <button class="@(tab == current ? "on" : "")" @onclick="() => current = tab">@tab</button>
+            }
+        </nav>
+    </div>
+</header>
+
+<main class="wrap">
+    @if (Company.LoadError != null)
+    {
+        <div class="msg error">@Company.LoadError</div>
+    }
+
+    @switch (current)
+    {
+        case "Fleet":
+            <FleetPage />
+            break;
+        case "Customers":
+            <CustomersPage />
+            break;
+        case "Bookings":
+            <BookingsPage />
+            break;
+        default:
+            <CalculatorPage />
+            break;
+    }
+</main>
+
+<footer class="wrap foot">
+    <p>
+        Object-Oriented Programming project, SeAMK · Murad Alam ·
+        The same C# classes run as a console app and as this website (Blazor WebAssembly).
+        Prices are sample rates and payments are simulated.
+    </p>
+    <p>
+        Data is saved in your browser only.
+        <button class="link" @onclick="ResetData">Reset to demo data</button>
+    </p>
+</footer>
+
+@code {
+    private readonly string[] tabs = { "Fleet", "Customers", "Bookings", "Price calculator" };
+    private string current = "Fleet";
+
+    private void ResetData()
+    {
+        Store.Clear();
+        Navigation.NavigateTo(Navigation.Uri, forceLoad: true); // reload the page
+    }
+}

@@ -1,0 +1,222 @@
+@* Bookings: make a booking with a live price, then pay, hand over, return or cancel *@
+@inject RentalCompany Company
+
+<section class="panel">
+    <h1>New booking</h1>
+    <div class="form-grid">
+        <label>Customer
+            <select @bind="customerId">
+                <option value="0">- choose -</option>
+                @foreach (Customer c in Company.Customers)
+                {
+                    <option value="@c.Id">@c.Name (@c.CustomerType)</option>
+                }
+            </select>
+        </label>
+        <label>Pickup date <input type="date" @bind="start" /></label>
+        <label>Return date <input type="date" @bind="end" /></label>
+        <label>Vehicle (free on these dates)
+            <select @bind="vehicleId">
+                <option value="">- choose -</option>
+                @if (end > start)
+                {
+                    foreach (Vehicle v in Company.GetAvailableVehicles(start, end))
+                    {
+                        <option value="@v.Id">@v.Name · NPR @v.DailyRate.ToString("N0")/day</option>
+                    }
+                }
+            </select>
+        </label>
+        <label>Pickup
+            <select @bind="pickup">
+                <option value="@PickupOption.Airport">@PriceList.PickupName(PickupOption.Airport) (+NPR 2,000)</option>
+                <option value="@PickupOption.Office">@PriceList.PickupName(PickupOption.Office) (free)</option>
+                <option value="@PickupOption.Home">@PriceList.PickupName(PickupOption.Home) (+NPR 1,500)</option>
+            </select>
+        </label>
+        <label>Route
+            <select @bind="route">
+                <option value="@RouteType.Valley">@PriceList.RouteName(RouteType.Valley)</option>
+                <option value="@RouteType.OutsideValley">@PriceList.RouteName(RouteType.OutsideValley) (+15 %)</option>
+                <option value="@RouteType.Mountain">@PriceList.RouteName(RouteType.Mountain) (+35 %)</option>
+            </select>
+        </label>
+        <label class="check"><input type="checkbox" @bind="withDriver" /> With a driver (+NPR 2,500 / day)</label>
+    </div>
+
+    @{
+        Customer? customer = Company.FindCustomer(customerId);
+        Vehicle? vehicle = Company.FindVehicle(vehicleId);
+    }
+
+    @if (customer != null && vehicle != null && end > start)
+    {
+        bool driver = withDriver || vehicle.DriverIncluded || !customer.CanSelfDrive;
+        PriceQuote quote = PriceList.Quote(vehicle, start, end, pickup, route, driver);
+
+        <div class="quote">
+            <h3>@vehicle.Name for @customer.Name</h3>
+            @if (vehicle.DriverIncluded)
+            {
+                <p class="note">This vehicle always comes with a driver (included in the price).</p>
+            }
+            else if (!customer.CanSelfDrive)
+            {
+                <p class="note">@customer.Name can't self-drive (@customer.RequiredDocuments), so a driver is added.</p>
+            }
+            @if (!vehicle.CanDriveRoute(route))
+            {
+                <p class="note bad">@vehicle.Name can't be booked for this route. Choose another car or route.</p>
+            }
+            <table class="price-table">
+                <tr><td>Car, @quote.Days @(quote.Days == 1 ? "day" : "days")</td><td>NPR @quote.VehicleCost.ToString("N0")</td></tr>
+                <tr><td>Driver</td><td>NPR @quote.DriverCost.ToString("N0")</td></tr>
+                <tr><td>Pickup / delivery</td><td>NPR @quote.PickupFee.ToString("N0")</td></tr>
+                @if (quote.Discount > 0)
+                {
+                    <tr><td>Long rental -10 %</td><td>- NPR @quote.Discount.ToString("N0")</td></tr>
+                }
+                <tr class="total"><td>Total</td><td>NPR @quote.Total.ToString("N0")</td></tr>
+                <tr><td>Advance (20 %)</td><td>NPR @quote.Advance.ToString("N0")</td></tr>
+            </table>
+            <p class="small">Documents to bring: @customer.RequiredDocuments</p>
+            <button class="btn" @onclick="() => Book(customer, vehicle, driver)">Confirm booking</button>
+        </div>
+    }
+    else
+    {
+        <p class="hint">Choose a customer, dates and a vehicle to see the price.</p>
+    }
+
+    <Message Text="@message" IsError="@isError" />
+</section>
+
+<section>
+    <h2>All bookings</h2>
+    @if (Company.Rentals.Count == 0)
+    {
+        <p class="hint">No bookings yet.</p>
+    }
+    else
+    {
+        <div class="row filters">
+            <label>Pay advance with
+                <select @bind="paymentIndex">
+                    @for (int i = 0; i < paymentMethods.Count; i++)
+                    {
+                        <option value="@i">@paymentMethods[i].Name</option>
+                    }
+                </select>
+            </label>
+            <span class="hint">Demo payment, no real money is charged.</span>
+        </div>
+
+        <table class="table">
+            <thead>
+                <tr><th>Reference</th><th>Customer</th><th>Vehicle</th><th>Dates</th><th>Total</th><th>Paid</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                @foreach (Rental rental in Company.Rentals.OrderByDescending(r => r.StartDate))
+                {
+                    <tr>
+                        <td class="mono">@rental.Reference</td>
+                        <td>@(Company.FindCustomer(rental.CustomerId)?.Name ?? "-")</td>
+                        <td>@(Company.FindVehicle(rental.VehicleId)?.Name ?? rental.VehicleId)</td>
+                        <td>@rental.StartDate.ToString("dd.MM.") - @rental.EndDate.ToString("dd.MM.yyyy")</td>
+                        <td>NPR @rental.TotalPrice.ToString("N0")</td>
+                        <td>@(rental.AdvancePaid > 0 ? "NPR " + rental.AdvancePaid.ToString("N0") : "-")</td>
+                        <td><span class="status @rental.Status.ToString().ToLowerInvariant()">@rental.Status</span></td>
+                        <td class="actions">
+                            @if (rental.IsOpen && rental.AdvancePaid == 0)
+                            {
+                                <button class="link" @onclick="() => Pay(rental)">Pay 20 %</button>
+                            }
+                            @if (rental.Status == RentalStatus.Booked)
+                            {
+                                <button class="link" @onclick='() => Change(rental, r => r.Start(), "Car handed over. Have a good trip!")'>Hand over</button>
+                                <button class="link danger" @onclick='() => Change(rental, r => r.Cancel(), "Booking cancelled.")'>Cancel</button>
+                            }
+                            @if (rental.Status == RentalStatus.Active)
+                            {
+                                <button class="link" @onclick='() => Change(rental, r => r.Return(), "Car returned. Thank you!")'>Returned</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>
+
+@code {
+    // The payment methods, all used through the IPaymentMethod interface
+    private readonly List<IPaymentMethod> paymentMethods = new List<IPaymentMethod>
+    {
+        new EsewaPayment(),
+        new KhaltiPayment(),
+        new CashPayment()
+    };
+
+    private int customerId;
+    private string vehicleId = "";
+    private DateOnly start = DateOnly.FromDateTime(DateTime.Today).AddDays(1);
+    private DateOnly end = DateOnly.FromDateTime(DateTime.Today).AddDays(4);
+    private PickupOption pickup = PickupOption.Airport;
+    private RouteType route = RouteType.Valley;
+    private bool withDriver;
+    private int paymentIndex;
+
+    private string message = "";
+    private bool isError;
+
+    private void Book(Customer customer, Vehicle vehicle, bool driver)
+    {
+        try
+        {
+            Rental rental = Company.CreateRental(customer, vehicle, start, end, pickup, route, driver);
+            Company.Save();
+            Show($"Booked! Reference {rental.Reference}. Total NPR {rental.TotalPrice:N0}.", false);
+            vehicleId = "";
+        }
+        catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is IOException)
+        {
+            Show(ex.Message, true);
+        }
+    }
+
+    private void Pay(Rental rental)
+    {
+        try
+        {
+            // Polymorphism: the same call works for eSewa, Khalti and cash
+            PaymentReceipt receipt = Company.PayAdvance(rental, paymentMethods[paymentIndex]);
+            Company.Save();
+            Show($"Paid: {receipt}. Still due: NPR {rental.StillToPay:N0}.", false);
+        }
+        catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is IOException)
+        {
+            Show(ex.Message, true);
+        }
+    }
+
+    // Hand over, return and cancel all work the same way
+    private void Change(Rental rental, Action<Rental> action, string doneMessage)
+    {
+        try
+        {
+            action(rental);
+            Company.Save();
+            Show($"{rental.Reference}: {doneMessage}", false);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException || ex is IOException)
+        {
+            Show(ex.Message, true);
+        }
+    }
+
+    private void Show(string text, bool error)
+    {
+        message = text;
+        isError = error;
+    }
+}

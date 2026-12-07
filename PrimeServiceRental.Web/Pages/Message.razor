@@ -1,0 +1,11 @@
+@* A small reusable component that shows a green or red message *@
+
+@if (!string.IsNullOrEmpty(Text))
+{
+    <div class="msg @(IsError ? "error" : "ok")">@Text</div>
+}
+
+@code {
+    [Parameter] public string Text { get; set; } = "";
+    [Parameter] public bool IsError { get; set; }
+}
