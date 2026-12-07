@@ -25,5 +25,12 @@
     </div>
 
     <script src="_framework/blazor.webassembly.js"></script>
+    <script>
+        // A booking or payment made on the customer site (another tab) changes the shared data:
+        // reload so the admin panel shows it straight away.
+        window.addEventListener("storage", function (e) {
+            if (e.key === "prime-service-rental-data") { location.reload(); }
+        });
+    </script>
 </body>
 </html>
