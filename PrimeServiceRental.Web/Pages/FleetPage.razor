@@ -2,17 +2,40 @@
 @using System.Globalization
 @inject RentalCompany Company
 
+<section class="panel">
+    <h1>Prices and details</h1>
+    <p class="sub">Type a new value and press Enter (or click outside the box). It's saved at once and the customer site shows it straight away.</p>
+
+    <Message Text="@fleetMessage" IsError="@fleetError" />
+
+    <table class="table edit-table">
+        <thead>
+            <tr><th>Vehicle name</th><th>Type</th><th>Seats</th><th>Price per day (NPR)</th><th>Details</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (Vehicle v in Company.Vehicles)
+            {
+                <tr>
+                    <td><input class="cell" value="@v.Name" @onchange="e => ChangeName(v, e.Value)" /></td>
+                    <td><span class="badge @v.Category.ToLowerInvariant()">@v.Category</span></td>
+                    <td><input class="cell narrow" type="number" min="1" max="30" value="@v.Seats" @onchange="e => ChangeSeats(v, e.Value)" /></td>
+                    <td><input class="cell price-cell" type="number" min="1" step="500" value='@(v.DailyRate.ToString("0", CultureInfo.InvariantCulture))' @onchange="e => ChangeRate(v, e.Value)" /></td>
+                    <td class="small">@v.GetDetails()</td>
+                    <td><button class="link danger" @onclick="() => Remove(v)">Remove</button></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>
+
 <section>
-    <h1>Our fleet</h1>
-    <p class="sub">Toyota Prado, Land Cruiser, BYD Atto 3, Maxus MIFA 9, Scorpio and Hiace, with or without a driver.</p>
+    <h2>Availability</h2>
 
     <div class="row filters">
         <label>From <input type="date" @bind="fromDate" /></label>
         <label>To <input type="date" @bind="toDate" /></label>
         <span class="hint">@(toDate > fromDate ? $"{Company.GetAvailableVehicles(fromDate, toDate).Count} of {Company.Vehicles.Count} free for these dates" : "Choose a return date after the pickup date")</span>
     </div>
-
-    <Message Text="@fleetMessage" IsError="@fleetError" />
 
     <div class="cards">
         @foreach (Vehicle vehicle in Company.Vehicles)
@@ -26,10 +49,6 @@
                 <h3>@vehicle.Name</h3>
                 <p class="details">@vehicle.Seats seats · @vehicle.GetDetails()</p>
                 <p class="price">NPR @vehicle.DailyRate.ToString("N0") <small>/ day</small></p>
-                <label class="rate-edit">Change price (NPR / day)
-                    <input type="number" min="1" step="500" value='@(vehicle.DailyRate.ToString("0", CultureInfo.InvariantCulture))'
-                           @onchange="e => ChangeRate(vehicle, e.Value)" />
-                </label>
                 <p class="small">
                     @if (vehicle.DriverIncluded)
                     {
@@ -46,7 +65,6 @@
                 </p>
                 <div class="card-actions">
                     <span class="id">@vehicle.Id</span>
-                    <button class="link danger" @onclick="() => Remove(vehicle)">Remove</button>
                 </div>
             </article>
         }
@@ -151,6 +169,40 @@
             vehicle.DailyRate = rate; // the property checks the value (encapsulation)
             Company.Save();
             ShowFleet($"{vehicle.Name} now costs NPR {rate:N0} per day. The customer site uses the new price, and existing bookings keep their price.", false);
+        }
+        catch (Exception ex) when (ex is ArgumentException || ex is IOException)
+        {
+            ShowFleet(ex.Message, true);
+        }
+    }
+
+    private void ChangeName(Vehicle vehicle, object? value)
+    {
+        try
+        {
+            vehicle.Name = Convert.ToString(value) ?? ""; // the property checks the value
+            Company.Save();
+            ShowFleet($"Name saved: {vehicle.Name}.", false);
+        }
+        catch (Exception ex) when (ex is ArgumentException || ex is IOException)
+        {
+            ShowFleet(ex.Message, true);
+        }
+    }
+
+    private void ChangeSeats(Vehicle vehicle, object? value)
+    {
+        if (!int.TryParse(Convert.ToString(value, CultureInfo.InvariantCulture), out int seats))
+        {
+            ShowFleet("Enter the number of seats.", true);
+            return;
+        }
+
+        try
+        {
+            vehicle.Seats = seats; // between 1 and 30, checked by the property
+            Company.Save();
+            ShowFleet($"{vehicle.Name} now has {seats} seats.", false);
         }
         catch (Exception ex) when (ex is ArgumentException || ex is IOException)
         {

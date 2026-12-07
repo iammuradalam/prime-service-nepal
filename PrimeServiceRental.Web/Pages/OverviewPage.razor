@@ -1,0 +1,64 @@
+@* Overview: the first page of the admin panel, with today's numbers and the latest bookings *@
+@inject RentalCompany Company
+
+@{
+    DateOnly today = DateOnly.FromDateTime(DateTime.Today);
+    List<Rental> open = Company.Rentals.Where(r => r.IsOpen).ToList();
+    int freeToday = Company.GetAvailableVehicles(today, today.AddDays(1)).Count;
+    decimal bookedValue = Company.Rentals.Where(r => r.Status != RentalStatus.Cancelled).Sum(r => r.TotalPrice);
+    decimal advances = Company.Rentals.Where(r => r.Status != RentalStatus.Cancelled).Sum(r => r.AdvancePaid);
+    int startingToday = open.Count(r => r.Status == RentalStatus.Booked && r.StartDate == today);
+    int returningToday = open.Count(r => r.Status == RentalStatus.Active && r.EndDate == today);
+}
+
+<section>
+    <h1>Overview</h1>
+    <p class="sub">@today.ToString("dddd, d MMMM yyyy") · Budhanilkantha office</p>
+
+    <div class="stats">
+        <div class="stat"><span>Cars available today</span><b>@freeToday / @Company.Vehicles.Count</b><small>in the fleet</small></div>
+        <div class="stat"><span>Open bookings</span><b>@open.Count</b><small>@startingToday pickup(s) and @returningToday return(s) today</small></div>
+        <div class="stat"><span>Booked value</span><b>NPR @bookedValue.ToString("N0")</b><small>all bookings except cancelled</small></div>
+        <div class="stat"><span>Advances received</span><b>NPR @advances.ToString("N0")</b><small>eSewa, Khalti and cash</small></div>
+        <div class="stat"><span>Customers</span><b>@Company.Customers.Count</b><small>Nepali and foreign</small></div>
+    </div>
+
+    <div class="quick">
+        <button class="btn" @onclick='() => OnOpen.InvokeAsync("Fleet")'>Change prices and cars</button>
+        <button class="btn light" @onclick='() => OnOpen.InvokeAsync("Bookings")'>New booking</button>
+        <button class="btn light" @onclick='() => OnOpen.InvokeAsync("Customers")'>Customers</button>
+    </div>
+
+    <h2>Latest bookings</h2>
+    @if (Company.Rentals.Count == 0)
+    {
+        <p class="hint">No bookings yet. Bookings made on the customer site appear here automatically.</p>
+    }
+    else
+    {
+        <table class="table">
+            <thead>
+                <tr><th>Reference</th><th>Customer</th><th>Vehicle</th><th>Dates</th><th>Total</th><th>Paid</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                @foreach (Rental rental in Company.Rentals.Reverse().Take(6))
+                {
+                    <tr>
+                        <td class="mono">@rental.Reference</td>
+                        <td>@(Company.FindCustomer(rental.CustomerId)?.Name ?? "-")</td>
+                        <td>@(Company.FindVehicle(rental.VehicleId)?.Name ?? rental.VehicleId)</td>
+                        <td>@rental.StartDate.ToString("dd.MM.") - @rental.EndDate.ToString("dd.MM.yyyy")</td>
+                        <td>NPR @rental.TotalPrice.ToString("N0")</td>
+                        <td>@(rental.AdvancePaid > 0 ? "NPR " + rental.AdvancePaid.ToString("N0") : "-")</td>
+                        <td><span class="status @rental.Status.ToString().ToLowerInvariant()">@rental.Status</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>
+
+@code {
+    // Lets the buttons open another tab of the admin panel
+    [Parameter] public EventCallback<string> OnOpen { get; set; }
+}

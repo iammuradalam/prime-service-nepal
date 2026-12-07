@@ -3,7 +3,9 @@
 
 <section>
     <h1>Customers</h1>
-    <p class="sub">Nepali customers need a Nepali driving licence to self-drive; visitors from abroad need an International Driving Permit. Otherwise we add a driver.</p>
+    <p class="sub">Nepali customers need a Nepali driving licence to self-drive; visitors from abroad need an International Driving Permit. Otherwise we add a driver. Customers who book on the customer site are added here automatically. Click a name or phone number to change it.</p>
+
+    <Message Text="@listMessage" IsError="@listError" />
 
     <table class="table">
         <thead>
@@ -14,9 +16,9 @@
             {
                 <tr>
                     <td>@customer.Id</td>
-                    <td>@customer.Name</td>
+                    <td><input class="cell" value="@customer.Name" @onchange="e => ChangeName(customer, e.Value)" /></td>
                     <td>@customer.CustomerType</td>
-                    <td>@customer.Phone</td>
+                    <td><input class="cell" value="@customer.Phone" @onchange="e => ChangePhone(customer, e.Value)" /></td>
                     <td>@customer.RequiredDocuments</td>
                     <td>@(customer.CanSelfDrive ? "Self-drive OK" : "Needs a driver")</td>
                     <td>@Company.GetRentalsFor(customer).Count</td>
@@ -101,6 +103,43 @@
         {
             Show(ex.Message, true);
         }
+    }
+
+    private void ChangeName(Customer customer, object? value)
+    {
+        try
+        {
+            customer.Name = Convert.ToString(value) ?? "";
+            Company.Save();
+            ShowList($"Name saved: {customer.Name}.", false);
+        }
+        catch (Exception ex) when (ex is ArgumentException || ex is IOException)
+        {
+            ShowList(ex.Message, true);
+        }
+    }
+
+    private void ChangePhone(Customer customer, object? value)
+    {
+        try
+        {
+            customer.Phone = Convert.ToString(value) ?? "";
+            Company.Save();
+            ShowList($"Phone saved for {customer.Name}.", false);
+        }
+        catch (Exception ex) when (ex is ArgumentException || ex is IOException)
+        {
+            ShowList(ex.Message, true);
+        }
+    }
+
+    private string listMessage = "";
+    private bool listError;
+
+    private void ShowList(string text, bool error)
+    {
+        listMessage = text;
+        listError = error;
     }
 
     private void Show(string text, bool error)

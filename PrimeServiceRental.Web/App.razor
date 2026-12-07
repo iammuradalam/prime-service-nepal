@@ -30,6 +30,9 @@
 
     @switch (current)
     {
+        case "Overview":
+            <OverviewPage OnOpen="tab => current = tab" />
+            break;
         case "Fleet":
             <FleetPage />
             break;
@@ -54,8 +57,8 @@
 </footer>
 
 @code {
-    private readonly string[] tabs = { "Fleet", "Customers", "Bookings", "Price calculator" };
-    private string current = "Fleet";
+    private readonly string[] tabs = { "Overview", "Fleet", "Customers", "Bookings", "Price calculator" };
+    private string current = "Overview";
 
     private void ResetData()
     {
