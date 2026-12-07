@@ -44,8 +44,10 @@ namespace PrimeServiceNepal.Web
             catch (Exception ex) when (ex is JsonException || ex is NotSupportedException ||
                                        ex is ArgumentException || ex is InvalidOperationException)
             {
+                // Keep a copy of the unreadable data, then start again with the default data
+                js.InvokeVoid("localStorage.setItem", StorageKey + ".broken", json);
                 Clear();
-                throw new InvalidDataException("The saved data could not be read, so the demo data was loaded again.", ex);
+                throw new InvalidDataException("The saved data could not be read. A backup was kept and the default data was loaded.", ex);
             }
         }
 
@@ -62,7 +64,7 @@ namespace PrimeServiceNepal.Web
             }
         }
 
-        // Removes everything this app saved, so the next start uses the demo data
+        // Removes everything this app saved, so the next start uses the default data
         public void Clear()
         {
             js.InvokeVoid("localStorage.removeItem", StorageKey);

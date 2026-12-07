@@ -1,4 +1,5 @@
-@* Fleet: the vehicles, their availability, and adding / removing vehicles *@
+@* Fleet: the vehicles, their availability and prices, and adding / removing vehicles *@
+@using System.Globalization
 @inject RentalCompany Company
 
 <section>
@@ -10,6 +11,8 @@
         <label>To <input type="date" @bind="toDate" /></label>
         <span class="hint">@(toDate > fromDate ? $"{Company.GetAvailableVehicles(fromDate, toDate).Count} of {Company.Vehicles.Count} free for these dates" : "Choose a return date after the pickup date")</span>
     </div>
+
+    <Message Text="@fleetMessage" IsError="@fleetError" />
 
     <div class="cards">
         @foreach (Vehicle vehicle in Company.Vehicles)
@@ -23,6 +26,10 @@
                 <h3>@vehicle.Name</h3>
                 <p class="details">@vehicle.Seats seats · @vehicle.GetDetails()</p>
                 <p class="price">NPR @vehicle.DailyRate.ToString("N0") <small>/ day</small></p>
+                <label class="rate-edit">Change price (NPR / day)
+                    <input type="number" min="1" step="500" value='@(vehicle.DailyRate.ToString("0", CultureInfo.InvariantCulture))'
+                           @onchange="e => ChangeRate(vehicle, e.Value)" />
+                </label>
                 <p class="small">
                     @if (vehicle.DriverIncluded)
                     {
@@ -89,6 +96,8 @@
 
     private string message = "";
     private bool isError;
+    private string fleetMessage = "";
+    private bool fleetError;
 
     private void Add()
     {
@@ -120,12 +129,39 @@
         {
             Company.RemoveVehicle(vehicle);
             Company.Save();
-            Show($"Removed {vehicle.Name}.", false);
+            ShowFleet($"Removed {vehicle.Name}. It's no longer shown on the customer site.", false);
         }
         catch (Exception ex) when (ex is InvalidOperationException || ex is IOException)
         {
-            Show(ex.Message, true);
+            ShowFleet(ex.Message, true);
         }
+    }
+
+    private void ChangeRate(Vehicle vehicle, object? value)
+    {
+        string text = Convert.ToString(value, CultureInfo.InvariantCulture) ?? "";
+        if (!decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal rate) || rate <= 0)
+        {
+            ShowFleet("Enter a price greater than zero.", true);
+            return;
+        }
+
+        try
+        {
+            vehicle.DailyRate = rate; // the property checks the value (encapsulation)
+            Company.Save();
+            ShowFleet($"{vehicle.Name} now costs NPR {rate:N0} per day. The customer site uses the new price, and existing bookings keep their price.", false);
+        }
+        catch (Exception ex) when (ex is ArgumentException || ex is IOException)
+        {
+            ShowFleet(ex.Message, true);
+        }
+    }
+
+    private void ShowFleet(string text, bool error)
+    {
+        fleetMessage = text;
+        fleetError = error;
     }
 
     private void Show(string text, bool error)

@@ -100,7 +100,7 @@
     else
     {
         <div class="row filters">
-            <label>Pay advance with
+            <label>Advance paid with
                 <select @bind="paymentIndex">
                     @for (int i = 0; i < paymentMethods.Count; i++)
                     {
@@ -108,7 +108,7 @@
                     }
                 </select>
             </label>
-            <span class="hint">Demo payment, no real money is charged.</span>
+            <span class="hint">Record the 20 % advance the customer paid. Payments made on the customer site appear here automatically.</span>
         </div>
 
         <table class="table">
@@ -129,7 +129,7 @@
                         <td class="actions">
                             @if (rental.IsOpen && rental.AdvancePaid == 0)
                             {
-                                <button class="link" @onclick="() => Pay(rental)">Pay 20 %</button>
+                                <button class="link" @onclick="() => Pay(rental)">Record 20 % paid</button>
                             }
                             @if (rental.Status == RentalStatus.Booked)
                             {
@@ -191,7 +191,7 @@
             // Polymorphism: the same call works for eSewa, Khalti and cash
             PaymentReceipt receipt = Company.PayAdvance(rental, paymentMethods[paymentIndex]);
             Company.Save();
-            Show($"Paid: {receipt}. Still due: NPR {rental.StillToPay:N0}.", false);
+            Show($"Advance recorded: {receipt}. Still due: NPR {rental.StillToPay:N0}.", false);
         }
         catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is IOException)
         {
