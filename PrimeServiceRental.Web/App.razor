@@ -9,10 +9,11 @@
             <span class="logo">PSN</span>
             <div>
                 <b>Prime Service Nepal</b>
-                <small>Car Rental System · built in C#</small>
+                <small>Admin panel · built in C#</small>
             </div>
         </div>
         <nav class="tabs">
+            <a class="site-link" href="../">Customer site ↗</a>
             @foreach (string tab in tabs)
             {
                 <button class="@(tab == current ? "on" : "")" @onclick="() => current = tab">@tab</button>

@@ -27,7 +27,7 @@ dotnet run -- --demo
 
 ### Website version
 
-The same classes also run as a website: **https://iammuradalam.github.io/prime-service-nepal/**
+The same classes also run as a website, the admin panel: **https://iammuradalam.github.io/prime-service-nepal/admin/**
 
 The web version is in the folder [`../PrimeServiceRental.Web`](../PrimeServiceRental.Web/). It's a Blazor WebAssembly app, which means C# running in the browser. It doesn't copy the code: its project file links the `Models`, `Payments` and `Storage` folders of this project. Only the user interface is different:
 

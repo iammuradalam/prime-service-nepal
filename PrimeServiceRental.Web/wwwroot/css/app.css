@@ -36,6 +36,8 @@ section { margin: 28px 0; }
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
 .tabs button { background: transparent; color: #dfe8f2; border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: 8px 16px; font: inherit; font-weight: 600; cursor: pointer; }
 .tabs button:hover { background: rgba(255,255,255,.08); }
+.site-link { color: #c9d6e4; font-weight: 600; text-decoration: none; padding: 8px 10px; align-self: center; }
+.site-link:hover { color: #fff; }
 .tabs button.on { background: var(--gold); color: var(--navy-2); border-color: var(--gold); }
 
 /* Cards */

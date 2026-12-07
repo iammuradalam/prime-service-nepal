@@ -1,32 +1,36 @@
-# Prime Service Nepal – Car Rental System (C#)
+# Prime Service Nepal
 
-**Live website:** https://iammuradalam.github.io/prime-service-nepal/
+Car rental company in Budhanilkantha, Kathmandu. Concept and code by Murad Alam.
 
-A car rental system for Prime Service Nepal, a car rental company in Budhanilkantha, Kathmandu. Made by Murad Alam for the Object-Oriented Programming course at SeAMK.
+| | Address | What it is |
+|---|---|---|
+| **Customer site** | https://iammuradalam.github.io/prime-service-nepal/ | The public website for customers: fleet, prices, trips, booking request, reviews, Nepali + English (HTML/JavaScript, `index.html`) |
+| **Admin panel** | https://iammuradalam.github.io/prime-service-nepal/admin/ | For staff: manage vehicles, customers and bookings, take the 20 % advance (eSewa, Khalti, cash). Built in **C#** with Blazor WebAssembly |
 
-The same C# classes run in two ways:
+The customer site links to the admin panel at the bottom of the page, and the admin panel links back with **Customer site ↗**.
+
+*Prices, availability and reviews are samples, and payments are simulated. The two sites don't share data yet: the admin panel saves its data in the browser it runs in.*
+
+---
+
+## C# car rental system (OOP course project, SeAMK)
+
+The admin panel is the Object-Oriented Programming course project. The same C# classes run in two ways:
 
 | Version | Folder | How to use |
 |---|---|---|
-| **Website** (Blazor WebAssembly: C# running in the browser) | [PrimeServiceRental.Web](PrimeServiceRental.Web/) | Open the live link above |
+| **Admin panel website** (Blazor WebAssembly: C# running in the browser) | [PrimeServiceRental.Web](PrimeServiceRental.Web/) | Open the admin link above |
 | **Console app** (text-based) | [PrimeServiceRental](PrimeServiceRental/) | `cd PrimeServiceRental` then `dotnet run` |
 
-Both use the fleet, sample prices and booking rules of Prime Service Nepal:
-- airport, office or home pickup
-- driver fee and route surcharge
-- 10 % off for long rentals
-- 20 % advance via eSewa, Khalti or cash
-- `PSN-` booking references
+It covers inheritance (`Vehicle` → `Suv`, `ElectricCar`, `Van`; `Customer` → `NepaliCustomer`, `ForeignCustomer`), interfaces (`IPaymentMethod`, `IDataStore`), polymorphism, method overriding, collections and JSON serialization.
 
 📄 **Documentation, OOP requirements and class diagram:** [PrimeServiceRental/README.md](PrimeServiceRental/README.md)
 
-## How the website is published
+### How the admin panel is published
 
 When C# code changes on the `main` branch, a GitHub Actions workflow ([publish-website.yml](.github/workflows/publish-website.yml)) runs automatically. It:
 1. builds the console app,
-2. publishes the Blazor website,
-3. copies the result (`index.html`, `css/`, `_framework/`) to the root of this repository, where GitHub Pages serves it.
+2. publishes the Blazor admin panel,
+3. copies the result to the `admin/` folder, where GitHub Pages serves it.
 
-So `index.html` and `_framework/` in the root are generated files. Edit the code in the two project folders instead.
-
-*Prices are sample rates and payments are simulated. The earlier HTML demo website is kept in the git history (commit `e342881`).*
+The `admin/` folder is generated, so edit the code in the two project folders instead. The customer site (`index.html`) is edited by hand and is not touched by the workflow.

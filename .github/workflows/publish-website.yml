@@ -1,6 +1,6 @@
-# Builds the C# projects and publishes the Blazor website to GitHub Pages.
+# Builds the C# projects and publishes the Blazor admin panel to GitHub Pages (admin/ folder).
 # Runs automatically when the C# code changes on the main branch.
-name: Build and publish the car rental website
+name: Build and publish the admin panel
 
 on:
   push:
@@ -36,22 +36,23 @@ jobs:
       - name: Build the website
         run: dotnet publish PrimeServiceRental.Web/PrimeServiceRental.Web.csproj -c Release -o build
 
-      - name: Put the website in the repository root for GitHub Pages
+      - name: Put the admin panel in the admin/ folder for GitHub Pages
         run: |
-          rm -rf _framework css index.html
-          cp -r build/wwwroot/. .
-          find _framework \( -name '*.br' -o -name '*.gz' \) -delete
-          sed -i 's|<base href="/" />|<base href="/prime-service-nepal/" />|' index.html
+          rm -rf admin
+          mkdir admin
+          cp -r build/wwwroot/. admin/
+          find admin/_framework \( -name '*.br' -o -name '*.gz' \) -delete
+          sed -i 's|<base href="/" />|<base href="/prime-service-nepal/admin/" />|' admin/index.html
           touch .nojekyll
 
-      - name: Commit and push the published website
+      - name: Commit and push the published admin panel
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A index.html css _framework .nojekyll
+          git add -A admin .nojekyll
           if git diff --cached --quiet; then
             echo "Website unchanged"
           else
-            git commit -m "Publish car rental website"
+            git commit -m "Publish admin panel"
             git push
           fi
