@@ -100,6 +100,10 @@ input:focus, select:focus { outline: 2px solid var(--gold); outline-offset: 1px;
 /* Loading screen and Blazor error bar */
 .loading { min-height: 80vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; color: var(--muted); }
 .loading p { font-weight: 700; color: var(--ink); margin: 8px 0 0; }
+/* Blazor sets --blazor-load-percentage while it downloads */
+.loading-progress-text::after { content: var(--blazor-load-percentage-text, ""); color: var(--gold); }
+.loading-bar { width: 240px; height: 8px; border-radius: 99px; background: #eadfca; overflow: hidden; margin: 6px 0; }
+.loading-bar div { height: 100%; width: var(--blazor-load-percentage, 0%); background: var(--gold); transition: width .2s; }
 #blazor-error-ui { background: #fff3cd; bottom: 0; box-shadow: 0 -1px 2px rgba(0,0,0,.2); display: none; left: 0; padding: 10px 20px; position: fixed; width: 100%; z-index: 1000; }
 #blazor-error-ui .dismiss { cursor: pointer; position: absolute; right: 16px; top: 8px; }
 

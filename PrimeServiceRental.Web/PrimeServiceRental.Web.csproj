@@ -9,8 +9,12 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>PrimeServiceNepal.Web</RootNamespace>
-    <!-- Keep all code so JSON serialization of the model classes works after publishing -->
-    <PublishTrimmed>false</PublishTrimmed>
+    <!-- Smaller download: remove unused framework code (our own classes are kept),
+         and skip culture data (numbers and dates use one fixed format) -->
+    <PublishTrimmed>true</PublishTrimmed>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- JSON saving uses reflection on the model classes, so keep it switched on -->
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
     <!-- GitHub Pages serves plain files, so no extra .br / .gz copies are needed -->
     <BlazorEnableCompression>false</BlazorEnableCompression>
   </PropertyGroup>
@@ -19,6 +23,11 @@
     <Compile Include="..\PrimeServiceRental\Models\**\*.cs" Link="Shared\Models\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="..\PrimeServiceRental\Payments\**\*.cs" Link="Shared\Payments\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="..\PrimeServiceRental\Storage\**\*.cs" Link="Shared\Storage\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- Keep every type of our own app and the linked model classes, even when trimming -->
+  <ItemGroup>
+    <TrimmerRootAssembly Include="PrimeServiceRental.Web" />
   </ItemGroup>
 
   <ItemGroup>
