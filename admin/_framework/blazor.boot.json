@@ -1,7 +1,7 @@
 {
   "mainAssemblyName": "PrimeServiceRental.Web",
   "resources": {
-    "hash": "sha256-cs1t0pXRgauAEq1Kqt9ksRTNk4pM1dM/xgfhzTzDmFw=",
+    "hash": "sha256-+iqo3UP3BAonNpDJJ7rgvrY4Ds4A124s7RZvCuJDkQU=",
     "jsModuleNative": {
       "dotnet.native.js": "sha256-Uc+HxggmSGuU1CkPjbVFhBiqRQ6cUsH1lnQ1keONjkE="
     },
@@ -45,7 +45,7 @@
       "System.Text.Json.wasm": "sha256-yjwnjUzWeCq0m0LU9N0s+FfZ3JfuxHwfNtRxG+CLS18=",
       "System.wasm": "sha256-IIKRw/1Tj73qX1r/QyNSmPtCAiRQDinpf+bYsDaO2jc=",
       "System.Private.CoreLib.wasm": "sha256-RAgigP/eXLrOR6sg7s3cAp7FfnTqgHV0cMpC0/nrU5c=",
-      "PrimeServiceRental.Web.wasm": "sha256-FGBkmmSNUevUFCto+k0do5gwBT6QI3VRnuexqtYloCw="
+      "PrimeServiceRental.Web.wasm": "sha256-o49R2HhrXX47tOlXPEdAV+a0O2NwmcPo+oQY2DCv+G0="
     }
   },
   "cacheBootResources": true,
