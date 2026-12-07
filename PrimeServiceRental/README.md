@@ -1,11 +1,11 @@
 # Prime Service Nepal – Car Rental System
 
-A console-based car rental system written in C# for the Object-Oriented Programming course at SeAMK.
+The booking system of Prime Service Nepal, written in C#: a console app plus the same classes running as the admin panel website.
 
-**Author:** Murad Alam  
+**Developer:** Murad Alam  
 **Language / platform:** C# 12, .NET 8 (runs on macOS, Windows and Linux)
 
-The project is based on my own earlier work: a demo website I designed for **Prime Service Nepal**, a car rental company in Budhanilkantha, Kathmandu, that serves visitors from abroad and Nepalis coming home. The fleet, the sample prices and the booking rules (airport pickup, driver fee, route surcharge, long-rental discount, 20 % advance with eSewa or Khalti, `PSN-` booking references) come from that website. Here they are rebuilt as an object-oriented C# program.
+**Prime Service Nepal** is a car rental company in Budhanilkantha, Kathmandu, serving visitors from abroad and Nepalis coming home. This system handles the fleet, customers and bookings, using the same rules as the customer website: airport pickup, driver fee, route surcharge, long-rental discount, a 20 % advance with eSewa or Khalti, and `PSN-` booking references.
 
 ---
 
@@ -77,17 +77,17 @@ In every menu you type a number and press Enter. When a value is shown in `[brac
 
 ---
 
-## Course requirements and where they are met
+## Object-oriented design
 
-| Requirement | Where in the code |
+| Concept | Where in the code |
 |---|---|
 | **Classes and objects** | 20 classes, 2 interfaces and 3 enums in four folders; objects are created for every vehicle, customer, rental, payment and receipt |
 | **Constructors** | every class has one; `Vehicle` and `Customer` have *protected* constructors called by subclasses with `: base(...)` |
 | **Properties** | validated properties, e.g. `Vehicle.DailyRate` must be > 0 and `Customer.Phone` can't be empty; read-only properties for values that never change (`Id`, `Reference`) |
 | **Encapsulation** | private fields; lists are exposed only as `IReadOnlyList<T>`; `Rental.Status` changes only through `Start()`, `Return()` and `Cancel()`, which check that the change is allowed |
-| **Inheritance (at least 2 subclasses)** | `Vehicle` → `Suv`, `ElectricCar`, `Van` · `Customer` → `NepaliCustomer`, `ForeignCustomer` |
+| **Inheritance** | `Vehicle` → `Suv`, `ElectricCar`, `Van` · `Customer` → `NepaliCustomer`, `ForeignCustomer` |
 | **Abstract classes** | `Vehicle` and `Customer` are abstract, with abstract members `Category`, `GetDetails()`, `CustomerType`, `RequiredDocuments`, `CanSelfDrive` |
-| **Interfaces (at least 2 implementing classes)** | `IPaymentMethod` → `EsewaPayment`, `KhaltiPayment`, `CashPayment` · `IDataStore` → `JsonFileStore`, `MemoryStore`, and `BrowserStore` in the web version |
+| **Interfaces** | `IPaymentMethod` → `EsewaPayment`, `KhaltiPayment`, `CashPayment` · `IDataStore` → `JsonFileStore`, `MemoryStore`, and `BrowserStore` in the web version |
 | **Polymorphism** | `PriceList.Quote()` calls `vehicle.GetDailyPrice()` and `vehicle.DriverIncluded` without knowing the vehicle type · `RentalCompany.CreateRental()` asks `vehicle.CanDriveRoute()` and `customer.CanSelfDrive` · `RentalCompany.PayAdvance()` works with any `IPaymentMethod` · the program works with any `IDataStore` |
 | **Method overriding** | `ElectricCar.CanDriveRoute()` (no mountain routes) · `Van.DriverIncluded` (always true) · `Category` and `GetDetails()` in every vehicle · `ToString()` in `Vehicle`, `Customer`, `Rental`, `PriceQuote`, `PaymentReceipt` |
 | **Collections** | `List<Vehicle>`, `List<Customer>`, `List<Rental>` in `RentalCompany`; LINQ for searching and filtering (`Where`, `Any`, `FirstOrDefault`, `OrderBy`) |
