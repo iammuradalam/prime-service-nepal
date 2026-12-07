@@ -1,0 +1,5 @@
+bin/
+obj/
+rental_data.json
+rental_data.json.*
+.DS_Store

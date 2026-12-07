@@ -1,0 +1,104 @@
+digraph G {
+  graph [rankdir=BT, fontname="Helvetica", nodesep=0.3, ranksep=0.55, bgcolor="white",
+         label="Prime Service Nepal – Car Rental System: class diagram\n\n", labelloc=t, fontsize=18];
+  node  [shape=plaintext, fontname="Helvetica", fontsize=10];
+  edge  [fontname="Helvetica", fontsize=9];
+
+  // ---------- Vehicles (inheritance) ----------
+  Vehicle [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#EEEDFE">
+    <tr><td bgcolor="#CECBF6"><i>«abstract»</i><br/><b><i>Vehicle</i></b></td></tr>
+    <tr><td align="left" balign="left">+ Id : string<br/>+ Name : string<br/>+ Seats : int<br/>+ DailyRate : decimal</td></tr>
+    <tr><td align="left" balign="left"># Vehicle(id, name, seats, dailyRate)<br/><i>+ Category : string</i><br/><i>+ GetDetails() : string</i><br/>+ DriverIncluded : bool  «virtual»<br/>+ CanDriveRoute(route) : bool  «virtual»<br/>+ GetDailyPrice(route) : decimal  «virtual»<br/>+ ToString() : string  «override»</td></tr></table>>];
+  Suv [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#EEEDFE"><tr><td bgcolor="#CECBF6"><b>Suv</b></td></tr>
+    <tr><td align="left" balign="left">+ FourWheelDrive : bool<br/>+ Fuel : string</td></tr>
+    <tr><td align="left" balign="left">+ Category  «override»<br/>+ GetDetails()  «override»</td></tr></table>>];
+  ElectricCar [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#EEEDFE"><tr><td bgcolor="#CECBF6"><b>ElectricCar</b></td></tr>
+    <tr><td align="left">+ RangeKm : int</td></tr>
+    <tr><td align="left" balign="left">+ Category  «override»<br/>+ GetDetails()  «override»<br/>+ CanDriveRoute(route)  «override»<br/>  (no mountain routes)</td></tr></table>>];
+  Van [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#EEEDFE"><tr><td bgcolor="#CECBF6"><b>Van</b></td></tr>
+    <tr><td align="left" balign="left">+ Category  «override»<br/>+ GetDetails()  «override»<br/>+ DriverIncluded  «override»<br/>  (always with driver)</td></tr></table>>];
+
+  // ---------- Customers (inheritance) ----------
+  Customer [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#FBEAF0">
+    <tr><td bgcolor="#F4C0D1"><i>«abstract»</i><br/><b><i>Customer</i></b></td></tr>
+    <tr><td align="left" balign="left">+ Id : int<br/>+ Name : string<br/>+ Phone : string</td></tr>
+    <tr><td align="left" balign="left"><i>+ CustomerType : string</i><br/><i>+ RequiredDocuments : string</i><br/><i>+ CanSelfDrive : bool</i><br/>+ ToString()  «override»</td></tr></table>>];
+  NepaliCustomer [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#FBEAF0"><tr><td bgcolor="#F4C0D1"><b>NepaliCustomer</b></td></tr>
+    <tr><td align="left" balign="left">+ HasDrivingLicence : bool<br/>+ LivesAbroad : bool</td></tr>
+    <tr><td align="left">overrides the 3 abstract members</td></tr></table>>];
+  ForeignCustomer [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#FBEAF0"><tr><td bgcolor="#F4C0D1"><b>ForeignCustomer</b></td></tr>
+    <tr><td align="left" balign="left">+ Country : string<br/>+ HasInternationalPermit : bool</td></tr>
+    <tr><td align="left">overrides the 3 abstract members</td></tr></table>>];
+
+  // ---------- Payments (interface) ----------
+  IPaymentMethod [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#E1F5EE"><tr><td bgcolor="#9FE1CB"><i>«interface»</i><br/><b>IPaymentMethod</b></td></tr>
+    <tr><td align="left" balign="left">+ Name : string<br/>+ Pay(amount, reference) : PaymentReceipt</td></tr></table>>];
+  EsewaPayment  [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#E1F5EE"><tr><td bgcolor="#9FE1CB"><b>EsewaPayment</b></td></tr></table>>];
+  KhaltiPayment [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#E1F5EE"><tr><td bgcolor="#9FE1CB"><b>KhaltiPayment</b></td></tr></table>>];
+  CashPayment   [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#E1F5EE"><tr><td bgcolor="#9FE1CB"><b>CashPayment</b></td></tr></table>>];
+  PaymentReceipt [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#E1F5EE"><tr><td bgcolor="#9FE1CB"><b>PaymentReceipt</b></td></tr>
+    <tr><td align="left" balign="left">+ Method : string<br/>+ Amount : decimal<br/>+ TransactionId : string<br/>+ Time : DateTime</td></tr></table>>];
+
+  // ---------- Storage (interface) ----------
+  IDataStore [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#E6F1FB"><tr><td bgcolor="#B5D4F4"><i>«interface»</i><br/><b>IDataStore</b></td></tr>
+    <tr><td align="left" balign="left">+ Location : string<br/>+ Load() : CompanyData?<br/>+ Save(data) : void</td></tr></table>>];
+  JsonFileStore [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#E6F1FB"><tr><td bgcolor="#B5D4F4"><b>JsonFileStore</b></td></tr>
+    <tr><td align="left">- filePath : string</td></tr><tr><td align="left">JSON serialization to rental_data.json</td></tr></table>>];
+  MemoryStore [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#E6F1FB"><tr><td bgcolor="#B5D4F4"><b>MemoryStore</b></td></tr>
+    <tr><td align="left">- saved : CompanyData?</td></tr><tr><td align="left">demo mode (--demo)</td></tr></table>>];
+  CompanyData [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#E6F1FB"><tr><td bgcolor="#B5D4F4"><b>CompanyData</b></td></tr>
+    <tr><td align="left" balign="left">+ Vehicles : List&lt;Vehicle&gt;<br/>+ Customers : List&lt;Customer&gt;<br/>+ Rentals : List&lt;Rental&gt;</td></tr></table>>];
+
+  // ---------- Core ----------
+  Rental [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#F1EFE8"><tr><td bgcolor="#D3D1C7"><b>Rental</b></td></tr>
+    <tr><td align="left" balign="left">+ Reference : string<br/>+ CustomerId : int<br/>+ VehicleId : string<br/>+ StartDate, EndDate : DateOnly<br/>+ Pickup : PickupOption<br/>+ Route : RouteType<br/>+ WithDriver : bool<br/>+ TotalPrice : decimal<br/>+ Status : RentalStatus<br/>+ AdvancePaid : decimal</td></tr>
+    <tr><td align="left" balign="left">+ Overlaps(start, end) : bool<br/>+ Start() / Return() / Cancel()<br/>+ RecordAdvance(amount, info)<br/>+ ToString()  «override»</td></tr></table>>];
+  RentalCompany [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#F1EFE8"><tr><td bgcolor="#D3D1C7"><b>RentalCompany</b></td></tr>
+    <tr><td align="left" balign="left">- store : IDataStore<br/>- vehicles : List&lt;Vehicle&gt;<br/>- customers : List&lt;Customer&gt;<br/>- rentals : List&lt;Rental&gt;</td></tr>
+    <tr><td align="left" balign="left">+ AddVehicle / RemoveVehicle / FindVehicle<br/>+ AddCustomer / RemoveCustomer / FindCustomer<br/>+ GetAvailableVehicles(start, end)<br/>+ CreateRental(...) : Rental<br/>+ PayAdvance(rental, IPaymentMethod) : PaymentReceipt<br/>+ Save()</td></tr></table>>];
+  PriceList [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#FAEEDA"><tr><td bgcolor="#FAC775"><i>«static»</i><br/><b>PriceList</b></td></tr>
+    <tr><td align="left" balign="left">+ DriverFeePerDay = 2500<br/>+ RouteMultiplier(route)<br/>+ PickupFee(pickup)<br/>+ Quote(vehicle, start, end, ...) : PriceQuote</td></tr></table>>];
+  PriceQuote [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#FAEEDA"><tr><td bgcolor="#FAC775"><b>PriceQuote</b></td></tr>
+    <tr><td align="left" balign="left">+ Days, VehicleCost, DriverCost,<br/>  PickupFee, Discount, Total, Advance</td></tr></table>>];
+  Enums [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#FAEEDA"><tr><td bgcolor="#FAC775"><i>«enum»</i><br/><b>RouteType · PickupOption · RentalStatus</b></td></tr>
+    <tr><td align="left" balign="left">Valley, OutsideValley, Mountain<br/>Office, Airport, Home<br/>Booked, Active, Returned, Cancelled</td></tr></table>>];
+  ConsoleApp [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#FAECE7"><tr><td bgcolor="#F5C4B3"><b>ConsoleApp</b>  (text UI)</td></tr>
+    <tr><td align="left" balign="left">- company : RentalCompany<br/>- paymentMethods : List&lt;IPaymentMethod&gt;</td></tr>
+    <tr><td align="left">+ Run()</td></tr></table>>];
+  ConsoleInput [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#FAECE7"><tr><td bgcolor="#F5C4B3"><i>«static»</i><br/><b>ConsoleInput</b></td></tr>
+    <tr><td align="left" balign="left">+ ReadInt / ReadDecimal / ReadText<br/>+ ReadDate / ReadYesNo / Choose&lt;T&gt;</td></tr></table>>];
+
+  // Inheritance (solid line, hollow triangle)
+  edge [arrowhead=onormal, style=solid, color="#3C3489"];
+  Suv -> Vehicle; ElectricCar -> Vehicle; Van -> Vehicle;
+  NepaliCustomer -> Customer; ForeignCustomer -> Customer;
+
+  // Interface implementation (dashed line, hollow triangle)
+  edge [arrowhead=onormal, style=dashed, color="#0F6E56"];
+  EsewaPayment -> IPaymentMethod; KhaltiPayment -> IPaymentMethod; CashPayment -> IPaymentMethod;
+  JsonFileStore -> IDataStore; MemoryStore -> IDataStore;
+
+  // Composition / aggregation with multiplicity
+  edge [arrowhead=none, arrowtail=diamond, dir=back, style=solid, color="#444441"];
+  RentalCompany -> Vehicle  [taillabel="1", headlabel="*"];
+  RentalCompany -> Customer [taillabel="1", headlabel="*"];
+  RentalCompany -> Rental   [taillabel="1", headlabel="*"];
+  edge [arrowhead=none, arrowtail=odiamond, dir=back];
+  RentalCompany -> IDataStore [taillabel="1", headlabel="1"];
+  ConsoleApp -> RentalCompany [taillabel="1", headlabel="1"];
+  ConsoleApp -> IPaymentMethod [taillabel="1", headlabel="3"];
+
+  // Associations by ID
+  edge [arrowhead=vee, dir=forward, style=solid, color="#888780", fontcolor="#5F5E5A"];
+  Rental -> Customer [label="CustomerId"];
+  Rental -> Vehicle  [label="VehicleId"];
+
+  // Dependencies (uses)
+  edge [arrowhead=vee, dir=forward, style=dashed, color="#888780", fontcolor="#5F5E5A"];
+  RentalCompany -> PriceList [label="uses"];
+  PriceList -> PriceQuote [label="creates"];
+  IPaymentMethod -> PaymentReceipt [label="returns"];
+  IDataStore -> CompanyData [label="loads / saves"];
+  ConsoleApp -> ConsoleInput [label="uses"];
+  Rental -> Enums [label="uses"];
+}
